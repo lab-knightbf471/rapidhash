@@ -59,9 +59,10 @@ fn rapidhash_file_core(mut a: u64, mut b: u64, mut seed: u64, len: usize, iter: 
                 b = read_u32(&data, plast) as u64;
             }
         } else if data.len() > 0 {
-            a = ((data[0] as u64) << 56) | ((data[data.len() >> 1] as u64) << 32) | data[data.len() - 1] as u64;
+            a = ((data[0] as u64) << 56) | data[data.len() - 1] as u64;
+            b = data[data.len() >> 1] as u64;
         }
-    } else if len > 56 {
+    } else if len > 64 {
         let mut remaining = len;
         let mut buf = [0u8; 448];
 
@@ -151,7 +152,7 @@ fn rapidhash_file_core(mut a: u64, mut b: u64, mut seed: u64, len: usize, iter: 
         a ^= read_u64(&buf, end - 16);
         b ^= read_u64(&buf, end - 8);
     } else {
-        let data = &mut [0u8; 56];
+        let data = &mut [0u8; 64];
         iter.read_exact(&mut data[0..len])?;
         let slice = &data[..len];
 
@@ -159,7 +160,7 @@ fn rapidhash_file_core(mut a: u64, mut b: u64, mut seed: u64, len: usize, iter: 
         if slice.len() > 32 {
             seed = rapid_mix(read_u64(slice, 16) ^ RAPID_SECRET[1], read_u64(slice, 24) ^ seed);
             if slice.len() > 48 {
-                seed = rapid_mix(read_u64(slice, 32) ^ RAPID_SECRET[0], read_u64(slice, 40) ^ seed);
+                seed = rapid_mix(read_u64(slice, 32) ^ RAPID_SECRET[1], read_u64(slice, 40) ^ seed);
             }
         }
 

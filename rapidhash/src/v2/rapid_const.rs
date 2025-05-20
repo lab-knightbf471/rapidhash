@@ -86,13 +86,14 @@ pub(super) const fn rapidhash_core(mut a: u64, mut b: u64, mut seed: u64, data: 
                 b ^= read_u32(data, plast) as u64;
             }
         } else if data.len() > 0 {
-            a ^= ((data[0] as u64) << 56) | ((data[data.len() >> 1] as u64) << 32) | data[data.len() - 1] as u64;
+            a ^= ((data[0] as u64) << 56) | data[data.len() - 1] as u64;
+            b ^= data[data.len() >> 1] as u64;
         }
-    } else if data.len() <= 56 {
-        // len is 17..=56
-        (a, b, seed) = rapidhash_core_16_56(a, b, seed, data);
+    } else if data.len() <= 64 {
+        // len is 17..=64
+        (a, b, seed) = rapidhash_core_17_64(a, b, seed, data);
     } else if data.len() < 112 {
-        // len is 57..=111
+        // len is 65..=111
         (a, b, seed) = rapidhash_core_57_111(a, b, seed, data);
     } else {
         (a, b, seed) = rapidhash_core_cold(a, b, seed, data);
@@ -106,14 +107,14 @@ pub(super) const fn rapidhash_core(mut a: u64, mut b: u64, mut seed: u64, data: 
 }
 
 #[inline]  // intentionally not always
-const fn rapidhash_core_16_56(mut a: u64, mut b: u64, mut seed: u64, data: &[u8]) -> (u64, u64, u64) {
+const fn rapidhash_core_17_64(mut a: u64, mut b: u64, mut seed: u64, data: &[u8]) -> (u64, u64, u64) {
     let slice = data;
 
     seed = rapid_mix(read_u64(slice, 0) ^ RAPID_SECRET[0], read_u64(slice, 8) ^ seed);
     if slice.len() > 32 {
         seed = rapid_mix(read_u64(slice, 16) ^ RAPID_SECRET[1], read_u64(slice, 24) ^ seed);
         if slice.len() > 48 {
-            seed = rapid_mix(read_u64(slice, 32) ^ RAPID_SECRET[0], read_u64(slice, 40) ^ seed);
+            seed = rapid_mix(read_u64(slice, 32) ^ RAPID_SECRET[1], read_u64(slice, 40) ^ seed);
         }
     }
 

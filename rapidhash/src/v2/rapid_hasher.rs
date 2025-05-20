@@ -1,7 +1,5 @@
-use crate::v2::rapid_const::{
-    rapid_mix, rapidhash_core, rapidhash_finish, RAPID_SECRET, RAPID_SEED,
-};
 use core::hash::{BuildHasher, Hash, Hasher};
+use crate::v2::rapid_const::{rapid_mix, rapidhash_core, rapidhash_finish, RAPID_SECRET, RAPID_SEED};
 
 /// A [Hasher] trait compatible hasher that uses the [rapidhash](https://github.com/Nicoshev/rapidhash)
 /// algorithm, and uses `#[inline(always)]` for all methods.
@@ -30,6 +28,7 @@ use core::hash::{BuildHasher, Hash, Hasher};
 #[derive(Copy, Clone, Eq, PartialEq)]
 #[repr(align(32))]
 pub struct RapidHasher {
+    // NOTE: field order is important for performance and inlining, benchmark changes!
     size: u64,
     seed: u64,
     a: u64,
@@ -66,7 +65,7 @@ impl RapidBuildHasher {
     #[inline]
     pub const fn new(mut seed: u64) -> Self {
         seed ^= rapid_mix(seed ^ RAPID_SECRET[2], RAPID_SECRET[1]);
-        RapidBuildHasher { seed }
+        Self { seed }
     }
 }
 
@@ -76,7 +75,7 @@ impl BuildHasher for RapidBuildHasher {
 
     #[inline(always)]
     fn build_hasher(&self) -> Self::Hasher {
-        RapidHasher::new_precomputed_seed(self.seed)
+        Self::Hasher::new_precomputed_seed(self.seed)
     }
 
     /// It's incredibly important that the `x.hash()` call gets inlined, while the `hash_one` method
@@ -101,7 +100,7 @@ impl BuildHasher for RapidBuildHasher {
 impl Default for RapidBuildHasher {
     #[inline]
     fn default() -> Self {
-        RapidBuildHasher::new(RapidHasher::DEFAULT_SEED)
+        Self::new(RapidHasher::DEFAULT_SEED)
     }
 }
 
