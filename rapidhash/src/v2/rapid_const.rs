@@ -1,5 +1,5 @@
-use crate::mix::{rapid_mix, rapid_mum};
-use crate::read::{read_u32, read_u64};
+use crate::util::mix::{rapid_mix, rapid_mum};
+use crate::util::read::{read_u32, read_u64};
 
 /// The rapidhash default seed.
 pub const RAPID_SEED: u64 = 0;
